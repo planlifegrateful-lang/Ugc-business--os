@@ -8,6 +8,8 @@ This repo turns a brief into structured ad scripts for TikTok, Reels, Facebook, 
 
 ## Production safety note
 
+**Current code safeguard:** the browser no longer persists the Anthropic key, and generation is deliberately disabled in production builds until a server-side API endpoint is implemented. Local development can still use a key in memory for testing. This is not yet a deployable production generation service.
+
 This project is in a hardening phase. The app must not ship with browser-side Anthropic API keys in production. Browser storage is not a secure secret boundary and can leak credentials through logs, DOM inspection, snapshots, or third-party integrations.
 
 Use a secure backend or serverless proxy for any live model calls:
