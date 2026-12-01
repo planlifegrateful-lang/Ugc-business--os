@@ -39,7 +39,7 @@ function splitVariants(full: string): string[] {
 }
 
 export default function App() {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('anthropic-api-key') || '')
+  const [apiKey, setApiKey] = useState('')
   const [config, setConfig] = useState<CampaignConfig>(DEFAULT_CONFIG)
   const [streaming, setStreaming] = useState(false)
   const [rawStream, setRawStream] = useState('')
@@ -52,11 +52,6 @@ export default function App() {
   useEffect(() => {
     setHistory(loadHistory())
   }, [])
-
-  useEffect(() => {
-    if (apiKey) localStorage.setItem('anthropic-api-key', apiKey)
-    else localStorage.removeItem('anthropic-api-key')
-  }, [apiKey])
 
   const updateConfig = useCallback((patch: Partial<CampaignConfig>) => {
     setConfig((prev) => {
@@ -75,6 +70,10 @@ export default function App() {
   }
 
   const generate = async () => {
+    if (import.meta.env.PROD) {
+      setError('Generation is disabled in the deployed browser app until a secure server-side API endpoint is configured. Run locally for development; never paste a production API key into a public browser app.')
+      return
+    }
     if (!apiKey.trim()) {
       setError('Paste your Anthropic API key first.')
       return
@@ -95,7 +94,7 @@ export default function App() {
 
     const client = new Anthropic({
       apiKey: apiKey.trim(),
-      dangerouslyAllowBrowser: true,
+      dangerouslyAllowBrowser: import.meta.env.DEV,
     })
 
     try {
